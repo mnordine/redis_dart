@@ -81,4 +81,24 @@ void main() {
 
     expect(count, equals(2));
   });
+
+  test('Streams basic works', () async {
+    const stream = 'test-stream';
+
+    // Add entries
+    final id1 = (await client.xadd(stream, {'a': 1, 'b': 'two'})).value as String;
+    final id2 = (await client.xadd(stream, {'a': 2, 'b': 'three'})).value as String;
+
+    // Range read
+    final entries = await client.xrange(stream, start: '-', end: '+');
+    expect(entries.length, greaterThanOrEqualTo(2));
+    expect(entries.any((e) => e.id == id1), isTrue);
+    expect(entries.any((e) => e.id == id2), isTrue);
+
+    // XREAD from the beginning should include both
+    final read = await client.xread({stream: '0-0'});
+    final flattened = read.expand((r) => r.entries).toList();
+    expect(flattened.any((e) => e.id == id1), isTrue);
+    expect(flattened.any((e) => e.id == id2), isTrue);
+  });
 }

@@ -57,6 +57,12 @@ For full API documentation take a look at https://pub.dev/documentation/redis_da
 
 Also, check out the ```examples``` directory.
 
+## Redis Streams
+
+Basic Redis Streams commands are supported (e.g. `XADD`, `XREAD`, `XRANGE`, consumer groups).
+
+See the example in `example/streams_ex.dart`.
+
 # Contribute!
 This library still does not covers the full features of Redis, so things like Pub/Sub, Transactions and some commands are not implemented yet, but if you want you can raise a PR to help the library to grow up!
 
