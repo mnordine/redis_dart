@@ -788,8 +788,20 @@ class RedisClient {
     if (_isConnected) {
       _isConnected = false;
       _isPubSubMode = false;
-      await _queue.cancel(immediate: immediate);
-      await _socket.close();
+
+      try {
+        await _queue.cancel(immediate: immediate);
+      } finally {
+        if (immediate) {
+          try {
+            _socket.destroy();
+          } catch (_) {}
+        } else {
+          try {
+            await _socket.close();
+          } catch (_) {}
+        }
+      }
     }
   }
 
