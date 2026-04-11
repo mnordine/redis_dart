@@ -840,6 +840,27 @@ class RedisStreamClient {
     return _client.listenForStreamEntries(name, startId: startId, count: count);
   }
 
+  /// Streams entries from this stream in batches.
+  ///
+  /// The entry matching [eventId] is excluded. When [end] is provided, only
+  /// entries whose id timestamp is less than or equal to [end] are returned.
+  Stream<List<StreamEntry>> entriesFrom(String eventId, {required int batchCount, DateTime? end, 
+    bool exclusive = true}) async* {
+
+    if (batchCount <= 0) throw ArgumentError.value(batchCount, 'batchCount', 'must be greater than zero');
+
+    final endId = end == null ? '+' : '${end.millisecondsSinceEpoch}';
+    var startId = exclusive ? '($eventId' : eventId;
+
+    while (true) {
+      final entries = await _client.xrange(name, start: startId, end: endId, count: batchCount);
+      if (entries.isEmpty) break;
+
+      startId = '(${entries.last.id}';
+      yield entries;
+    }
+  }
+
   /// XREAD - Reads entries from this stream.
   Future<List<RedisStream>> read({String startId = r'$', int? count, Duration? block}) {
     return _client.xread({name: startId}, count: count, block: block);
